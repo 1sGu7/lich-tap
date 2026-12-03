@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch tập buổi sáng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1d2329; --muted:#5e6872; --line:#e3e1da;
+  --accent:#1f7a5c; --accent-soft:#e3f2ec; --warn:#b4541a; --warn-soft:#fbeee4;
+  --danger:#b3261e; --danger-soft:#fbe9e7; --info:#2a5d9f; --info-soft:#e7eef8;
+  --plate-veg:#4c9a5b; --plate-pro:#c97b3a; --plate-carb:#d8b44a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15191d; --card:#1e2429; --ink:#e8ebee; --muted:#9aa5af; --line:#303840;
+    --accent:#5cc49b; --accent-soft:#1d3a30; --warn:#f0a06a; --warn-soft:#3b2a1f;
+    --danger:#f28b82; --danger-soft:#3d2321; --info:#8ab4f0; --info-soft:#1f2c3d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15191d; --card:#1e2429; --ink:#e8ebee; --muted:#9aa5af; --line:#303840;
+  --accent:#5cc49b; --accent-soft:#1d3a30; --warn:#f0a06a; --warn-soft:#3b2a1f;
+  --danger:#f28b82; --danger-soft:#3d2321; --info:#8ab4f0; --info-soft:#1f2c3d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+header h1{font-size:1.75rem;line-height:1.25;margin:0 0 4px}
+header p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:1.3rem}
+.stat span{color:var(--muted);font-size:.85rem}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;margin:8px 0 8px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+section.tab{display:none}
+section.tab.active{display:block}
+h2{font-size:1.35rem;margin:26px 0 10px}
+h3{font-size:1.08rem;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.note{border-radius:12px;padding:12px 16px;margin:12px 0;border-left:4px solid}
+.note.ok{background:var(--accent-soft);border-color:var(--accent)}
+.note.warn{background:var(--warn-soft);border-color:var(--warn)}
+.note.danger{background:var(--danger-soft);border-color:var(--danger)}
+.note.info{background:var(--info-soft);border-color:var(--info)}
+.note p{margin:4px 0}
+ul,ol{padding-left:22px;margin:6px 0}
+li{margin:3px 0}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.table-wrap{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-right:4px}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.phase{border:2px solid var(--line)}
+.phase.current{border-color:var(--accent)}
+.phase .tag{float:right}
+.ex{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ex:last-child{border-bottom:none}
+.ex .name{font-weight:600}
+.ex .sets{font-weight:600;color:var(--accent);white-space:nowrap}
+.ex .how{grid-column:1/-1;color:var(--muted);font-size:.9rem}
+.plate-row{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.plate{width:170px;height:170px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--plate-veg) 0 50%, var(--plate-pro) 50% 75%, var(--plate-carb) 75% 100%);
+  border:8px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.legend div{display:flex;align-items:center;gap:8px;margin:4px 0}
+.sw{width:14px;height:14px;border-radius:4px;flex:0 0 auto}
+.yesno{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.yesno .card h3{margin-top:0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:none}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:0 0 auto}
+.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.week-bars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px}
+.week-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.75rem;color:var(--muted)}
+.week-bars span.bar{width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+input[type=number],input[type=text],input[type=date]{font:inherit;font-size:.9rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:70px}
+#chart{width:100%;height:auto;display:block}
+.timeline{border-left:3px solid var(--accent);padding-left:16px;margin:8px 0 8px 6px}
+.timeline div{margin:0 0 10px;position:relative}
+.timeline div::before{content:"";position:absolute;left:-23px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--accent)}
+.timeline b{display:inline-block;min-width:92px}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+/* ---- hình minh hoạ bài tập ---- */
+.ex.has-fig{grid-template-columns:104px 1fr auto;gap:2px 12px}
+.ex.has-fig .fig{grid-row:1/span 2;grid-column:1;align-self:start}
+.ex.has-fig .name{grid-column:2}
+.ex.has-fig .sets{grid-column:3}
+.ex.has-fig .how{grid-column:2/4}
+.fig{position:relative;display:block;width:104px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:zoom-in;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.fig:hover{border-color:var(--accent)}
+.fig:focus-visible,.fd button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-zoom{position:absolute;right:5px;bottom:3px;font-size:.72rem;line-height:1;color:var(--muted)}
+.fx-floor{stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.fx-obj{fill:var(--muted);opacity:.5}
+.fx-leg{stroke:var(--muted);stroke-width:3;opacity:.5;stroke-linecap:round}
+.fx-door{fill:var(--muted);opacity:.22}
+.fx-wall,.fx-mat{fill:var(--line);opacity:.75}
+.fx-anchor{fill:var(--warn)}
+.fg-limb,.fg-torso,.fg-bar{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fg-limb{stroke-width:5}
+.fg-near,.fg-torso,.fg-bar{stroke:var(--ink)}
+.fg-far{stroke:var(--muted);opacity:.5}
+.fg-torso{stroke-width:7}
+.fg-bar{stroke-width:5}
+.fg-head{fill:var(--ink)}
+.fg-eye{fill:var(--card)}
+.fg-band{stroke:var(--warn);stroke-width:2.5;stroke-linecap:round}
+.fg-loop{fill:none;stroke:var(--warn);stroke-width:2.5}
+dialog#figdlg{border:none;border-radius:16px;padding:0;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog#figdlg::backdrop{background:rgba(0,0,0,.45)}
+.fd{padding:16px 18px}
+.fd-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fd-head h3{margin:0 0 4px}
+.fd-x{font:inherit;flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;width:36px;height:36px;cursor:pointer}
+.fd-stage{background:var(--bg);border-radius:12px;margin:12px 0 8px}
+.fd-stage svg{display:block;width:100%;height:auto}
+.fd-cue{font-weight:600;min-height:3.2em;margin:6px 0}
+.fd-steps{margin:4px 0 8px}
+.fd-steps li{color:var(--muted)}
+.fd-steps li.on{color:var(--ink);font-weight:600}
+.fd-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#fd-play{font:inherit;border:none;background:var(--accent);color:#fff;padding:7px 16px;border-radius:999px;cursor:pointer}
+@media (max-width:420px){.ex.has-fig{grid-template-columns:84px 1fr auto}.fig{width:84px}}
+@media print{nav{display:none}section.tab{display:block!important}.card,.note{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Lịch tập buổi sáng</h1>
+  <p>Dây kháng lực · 5:00–5:45 · Mục tiêu: <b>giảm mỡ bụng</b> và <b>chống gù lưng</b>. Bấm vào hình để xem cách tập.</p>
+</header>
+
+<nav role="tablist" id="tabs">
+  <button data-tab="workout">Tập luyện</button>
+  <button data-tab="posture">Chống gù lưng</button>
+  <button data-tab="daily">Hôm nay</button>
+</nav>
+
+<section class="tab" id="workout">
+  <h2>Lịch tập mỗi tuần (5:00–5:45, sân thượng hoặc trong nhà, dây Powerband đỏ 7–16 kg)</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Thứ</th><th>Bài tập</th><th>Thời gian</th></tr>
+    <tr><td>Thứ Hai</td><td>Nghỉ tập (ngày bận). Chỉ làm bài chống gù 5 phút lúc nghỉ giữa giờ và đi bộ nhẹ khi về</td><td>5–10 phút</td></tr>
+    <tr><td>Thứ Ba</td><td><span class="pill">A</span> Sức mạnh và lưng</td><td>45 phút</td></tr>
+    <tr><td>Thứ Tư</td><td><span class="pill info">Cardio</span> Đi bộ nhanh và giãn cơ</td><td>40 phút</td></tr>
+    <tr><td>Thứ Năm</td><td><span class="pill">B</span> Sức mạnh và cơ bụng (core)</td><td>45 phút</td></tr>
+    <tr><td>Thứ Sáu</td><td><span class="pill info">Cardio dài</span> Đi bộ nhanh 45 phút, hoặc <b>mạch đốt mỡ trên sân thượng 25 phút</b> (xem Giai đoạn 2). Từ giai đoạn 3, có thể thay bằng cầu lông</td><td>45–60 phút</td></tr>
+    <tr><td>Thứ Bảy</td><td><span class="pill">A</span> Sức mạnh và lưng</td><td>45 phút</td></tr>
+    <tr><td>Chủ Nhật</td><td>Nghỉ hẳn. Nếu còn sức, giãn cơ ngực và bài chống gù 5–10 phút trước khi ngủ</td><td>Tuỳ ý</td></tr>
+  </table></div>
+  <p class="small muted">Tuần sau thì đổi: thứ Ba và thứ Bảy tập B, thứ Năm tập A, để cơ thể được tập đều cả hai bài. Ba buổi sức mạnh (thứ Ba, thứ Năm, thứ Bảy) cách nhau 1 ngày nên cơ có thời gian hồi phục. Thứ Hai là ngày nghỉ hẳn, cơ thể cũng cần ngày này.</p>
+
+  <h3>Cấu trúc mỗi buổi sức mạnh</h3>
+  <div class="timeline">
+    <div><b>5:00–5:05</b> Khởi động: xoay cổ, vai, hông; nâng gối tại chỗ 1 phút; tư thế mèo – bò 8 lần; tách dây kháng lực nhẹ 15 lần</div>
+    <div><b>5:05–5:37</b> Bài chính: làm lần lượt từng bài, <b>nghỉ 45–60 giây</b> giữa các hiệp</div>
+    <div><b>5:37–5:45</b> Thả lỏng và giãn cơ (xem mục bên dưới)</div>
+  </div>
+
+  <div class="card">
+    <h3>Mở đầu chống gù (3 phút, làm ở mọi buổi, ngay sau khởi động)</h3>
+    <p class="small muted">Lấy từ phần chữa gù của Kế hoạch 4. Làm trước bài chính để lưng trên và vai sau "thức dậy", nhờ vậy khi kéo dây bạn dễ ép bả vai đúng hơn.</p>
+    <div class="ex"><span class="name">Thu cằm</span><span class="sets">10 lần × giữ 5 giây</span><span class="how">Đứng lưng sát tường, kéo cằm thẳng ra sau như tạo "cằm đôi", đầu không cúi.</span></div>
+    <div class="ex"><span class="name">Áp tường giơ tay chữ W lên chữ Y</span><span class="sets">8–10 lần</span><span class="how">Gót, mông, lưng trên và đầu chạm tường <b>ở mức dễ chịu</b>. Nếu tay không chạm được tường thì cứ để cách ra, đừng ép lưng ưỡn để chạm.</span></div>
+    <div class="ex"><span class="name">Kéo giãn dây ngang ngực</span><span class="sets">1 × 15 (nhẹ)</span><span class="how">Cầm dây rộng tay để kéo nhẹ. Siết hai bả vai lại, giữ 1 giây.</span></div>
+  </div>
+
+  <div class="note warn small">
+    <p><b>⚠️ An toàn cho lưng:</b></p>
+    <ul>
+      <li><b>Đừng ép đứng thẳng đến mức đau.</b> Đứng thẳng 15–20 giây rồi thả lỏng, mỗi tuần tăng thêm một chút. Mục tiêu là đứng thẳng được 60 giây mà không đau.</li>
+      <li><b>Chưa tập:</b> đẩy dây qua đầu, gập bụng mạnh, hít đất sâu, squat sâu, vặn người mạnh. Chờ đến khi đứng thẳng được 60 giây không đau đã.</li>
+      <li><b>Đau nhói</b> (khác với cảm giác căng cơ bình thường) thì <b>dừng bài đó ngay</b>.</li>
+      <li><b>Đi khám vật lý trị liệu sớm</b> nếu: sau 1–2 tuần vẫn đau khi đứng thẳng; đau lan xuống mông hoặc chân; tê hay yếu chân; đau về đêm; hoặc đau ngày càng tăng.</li>
+    </ul>
+  </div>
+
+  <div class="note info small">
+    <p><b>Tập trên sân thượng:</b> buộc dây vào <b>cột bê tông hoặc vật nặng cố định</b>, không buộc vào lan can mỏng hay chỗ có thể lung lay. Trước mỗi buổi, kiểm tra dây xem có vết nứt, chỗ mỏng hay rách không; nếu có thì đừng dùng. Buông dây từ từ để dây không bật vào mặt. Trải thảm, mang giày, không tập chân trần trên nền gạch. Uống 1 ly nước ấm trước khi tập.</p>
+  </div>
+
+  <div class="note info small">
+    <p><b>Cách móc dây kháng lực:</b> buộc vào <b>tay nắm cửa đã khoá</b> (đóng cửa lại, dây nằm phía bên kia), chân giường, hoặc cột chắc chắn. Với nhiều bài, bạn chỉ cần <b>dẫm lên dây</b>. Nếu bài quá dễ, cầm dây ngắn lại để tăng lực kéo.</p>
+  </div>
+
+  <div class="note ok small">
+    <p><b>🎬 Xem cách tập:</b> mỗi bài đều có hình động minh hoạ. <b>Bấm vào hình</b> để xem to, có hướng dẫn từng bước và lúc nào hít vào, thở ra. Nét đậm là tay chân phía gần, nét nhạt là phía xa, <b style="color:var(--warn)">nét cam</b> là dây kháng lực.</p>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="card phase" data-phase="1">
+    <span class="pill tag">Tuần 1–4</span>
+    <h3>Giai đoạn 1: Nền tảng</h3>
+    <div class="grid2">
+      <div>
+        <h3>Buổi A: Sức mạnh và lưng</h3>
+        <div class="ex"><span class="name">Hít đất nghiêng</span><span class="sets">3 × 6–10</span><span class="how">Chống tay lên mép bàn hoặc mép giường chắc chắn. Giữ người thẳng như tấm ván, hạ ngực xuống sát mép rồi đẩy lên.</span></div>
+        <div class="ex"><span class="name">Kéo dây ngồi</span><span class="sets">3 × 12</span><span class="how">Ngồi duỗi chân, vòng dây qua lòng bàn chân. Kéo dây về phía bụng, <b>ép hai bả vai vào nhau</b>, giữ 1 giây.</span></div>
+        <div class="ex"><span class="name">Kéo dây về mặt</span><span class="sets">3 × 15</span><span class="how">Móc dây ngang tầm mặt. Kéo về phía trán, mở rộng khuỷu tay sang hai bên. Đây là bài chống gù số 1.</span></div>
+        <div class="ex"><span class="name">Ngồi xuống, đứng lên ghế</span><span class="sets">3 × 10–12</span><span class="how">Hạ mông chạm nhẹ mặt ghế rồi đứng lên. Gối hướng cùng chiều mũi chân, không dùng tay.</span></div>
+        <div class="ex"><span class="name">Nâng hông (cầu mông)</span><span class="sets">3 × 12</span><span class="how">Nằm ngửa, co gối. Đẩy hông lên, siết mông, giữ 2 giây ở trên.</span></div>
+        <div class="ex"><span class="name">Nằm ngửa duỗi tay chân đối bên</span><span class="sets">3 × 6 mỗi bên</span><span class="how">Nằm ngửa, tay giơ lên trần, gối co 90°. Duỗi tay trái và chân phải ra xa, <b>giữ lưng dưới áp sát sàn</b>. Đổi bên.</span></div>
+      </div>
+      <div>
+        <h3>Buổi B: Sức mạnh và cơ bụng</h3>
+        <div class="ex"><span class="name">Kéo giãn dây ngang ngực</span><span class="sets">3 × 15</span><span class="how">Cầm dây trước ngực, tay duỗi thẳng. Kéo dây giãn sang hai bên cho đến khi chạm ngực.</span></div>
+        <div class="ex"><span class="name">Kéo dây một tay</span><span class="sets">3 × 10 mỗi bên</span><span class="how">Dẫm lên dây, gập người khoảng 45°, lưng thẳng. Kéo khuỷu tay ra sau sát hông.</span></div>
+        <div class="ex"><span class="name">Nằm sấp nâng tay chữ Y và chữ T</span><span class="sets">2 × 8 mỗi kiểu</span><span class="how">Nằm sấp, trán sát sàn. Nâng hai tay lên thành hình chữ Y, rồi chữ T, giữ 2 giây. Ngón cái hướng lên trần.</span></div>
+        <div class="ex"><span class="name">Squat có ghế phía sau</span><span class="sets">3 × 10</span><span class="how">Đẩy mông ra sau như sắp ngồi xuống ghế, ngực mở, gót chân bám sàn.</span></div>
+        <div class="ex"><span class="name">Quỳ bốn chân duỗi tay chân đối bên</span><span class="sets">3 × 6 mỗi bên</span><span class="how">Quỳ bốn chân. Duỗi tay phải và chân trái ra, giữ 3 giây, lưng phẳng như mặt bàn.</span></div>
+        <div class="ex"><span class="name">Plank chống gối</span><span class="sets">3 × 20 giây</span><span class="how">Chống khuỷu tay và đầu gối, người thẳng từ đầu đến gối, siết bụng, thở đều.</span></div>
+      </div>
+    </div>
+    <h3>Ngày cardio</h3>
+    <p>Đi bộ nhanh <b>25–30 phút</b>, ở mức vẫn nói được câu ngắn. Nếu trời tối hoặc không ra ngoài được: đi nhanh tại chỗ, bước ngang, đấm bốc vào không khí, bước lên xuống bậc thang thấp. Mỗi động tác 1 phút, lặp vòng.</p>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="card phase" data-phase="2">
+    <span class="pill tag">Tuần 5–8</span>
+    <h3>Giai đoạn 2: Tăng dần</h3>
+    <div class="grid2">
+      <div>
+        <h3>Buổi A</h3>
+        <div class="ex"><span class="name">Hít đất nghiêng thấp hơn</span><span class="sets">3 × 8–12</span><span class="how">Chống tay lên ghế hoặc bậc thang, thấp hơn mép bàn.</span></div>
+        <div class="ex"><span class="name">Kéo dây ngồi</span><span class="sets">4 × 12</span><span class="how">Cầm dây ngắn lại để kéo nặng hơn.</span></div>
+        <div class="ex"><span class="name">Kéo dây về mặt</span><span class="sets">3 × 15</span><span class="how">Giữ 2 giây ở cuối mỗi lần kéo.</span></div>
+        <div class="ex"><span class="name">Bước chân trước sau, hạ người</span><span class="sets">3 × 8 mỗi bên</span><span class="how">Một chân trước, một chân sau, hạ người thẳng xuống. Vịn tường nếu chưa giữ thăng bằng được.</span></div>
+        <div class="ex"><span class="name">Nâng hông có dây</span><span class="sets">3 × 15</span><span class="how">Vòng dây quanh đùi, ngay trên gối, đẩy gối mở ra trong lúc nâng hông.</span></div>
+        <div class="ex"><span class="name">Nằm ngửa duỗi tay chân đối bên</span><span class="sets">3 × 8 mỗi bên</span><span class="how">Duỗi chậm, đếm 3 giây mỗi chiều.</span></div>
+      </div>
+      <div>
+        <h3>Buổi B</h3>
+        <div class="ex"><span class="name">Kéo giãn dây ngang ngực</span><span class="sets">3 × 20</span><span class="how"></span></div>
+        <div class="ex"><span class="name">Kéo dây một tay</span><span class="sets">3 × 12 mỗi bên</span><span class="how"></span></div>
+        <div class="ex"><span class="name">Nằm sấp nâng tay chữ Y, T, W</span><span class="sets">3 × 8 mỗi kiểu</span><span class="how">Thêm chữ W: kéo khuỷu tay về sát sườn, siết bả vai.</span></div>
+        <div class="ex"><span class="name">Squat có dây</span><span class="sets">3 × 12</span><span class="how">Dẫm lên dây, hai tay cầm dây ngang vai.</span></div>
+        <div class="ex"><span class="name">Xoay vai ra ngoài với dây</span><span class="sets">3 × 12</span><span class="how">Hai tay cầm dây, khuỷu gập 90° kẹp sát sườn. Xoay cẳng tay ra ngoài, giữ khuỷu không rời sườn. Cầm dây rộng tay để kéo nhẹ. Bài này làm khoẻ vai sau, giúp vai bớt cuộn về trước.</span></div>
+        <div class="ex"><span class="name">Gập hông với dây</span><span class="sets">3 × 12</span><span class="how">Dẫm lên dây, lưng thẳng. Đẩy mông ra sau rồi đứng thẳng lên. Bài này tốt cho lưng dưới.</span></div>
+        <div class="ex"><span class="name">Plank chuẩn</span><span class="sets">3 × 20–30 giây</span><span class="how">Thêm plank nghiêng chống gối: 2 × 20 giây mỗi bên.</span></div>
+      </div>
+    </div>
+    <h3>Ngày cardio</h3>
+    <p>Đi bộ <b>35–40 phút</b>, trong đó có <b>5 lượt</b> đi nhanh hết sức 2 phút rồi đi thường 2 phút.</p>
+    <div class="card">
+      <h3>Lựa chọn cho thứ Sáu: mạch đốt mỡ trên sân thượng (25 phút)</h3>
+      <p class="small">Dùng khi trời mưa hoặc không ra đường được. Khởi động 3 phút bằng cách đi nhanh quanh sân thượng. Sau đó làm <b>4 vòng</b>, mỗi bài <b>40 giây tập, 20 giây nghỉ</b>. Hai tuần đầu, nếu thấy mệt thì đổi thành <b>20 giây tập, 40 giây nghỉ</b>. Không bật nhảy.</p>
+      <div class="ex"><span class="name">Nâng gối tại chỗ / đi nhanh</span><span class="sets">40 giây</span><span class="how">Nâng gối ngang hông, vung tay, đáp chân nhẹ.</span></div>
+      <div class="ex"><span class="name">Kéo giãn dây ngang ngực</span><span class="sets">40 giây</span><span class="how">Kéo đều nhịp, siết bả vai.</span></div>
+      <div class="ex"><span class="name">Ngồi xuống, đứng lên ghế</span><span class="sets">40 giây</span><span class="how">Hạ mông chạm nhẹ mặt ghế rồi đứng lên.</span></div>
+      <div class="ex"><span class="name">Kéo dây một tay</span><span class="sets">40 giây (đổi tay ở giây 20)</span><span class="how">Gập người khoảng 45°, lưng thẳng, kéo khuỷu tay ra sau.</span></div>
+      <div class="ex"><span class="name">Bước ngang chạm chân</span><span class="sets">40 giây</span><span class="how">Bước sang phải, chân trái chạm theo, rồi đổi bên. Giữ nhịp đều.</span></div>
+      <div class="ex"><span class="name">Nâng hông (cầu mông)</span><span class="sets">40 giây</span><span class="how">Đẩy hông lên, siết mông, hạ xuống chậm.</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="card phase" data-phase="3">
+    <span class="pill tag warn">Tuần 9–12 · khi đã đủ khoẻ</span>
+    <h3>Giai đoạn 3: Bứt phá</h3>
+    <div class="grid2">
+      <div class="ex"><span class="name">Hít đất chống gối</span><span class="sets">bước đệm</span><span class="how">Chống gối, người thẳng từ đầu tới gối. Làm được 3 × 12 thì chuyển sang kiểu chuẩn.</span></div>
+      <div class="ex"><span class="name">Hít đất chuẩn</span><span class="sets">mục tiêu 10 cái</span><span class="how">Siết bụng và mông, hông không võng, khuỷu tay chếch khoảng 45° so với thân.</span></div>
+    </div>
+    <ul>
+      <li><b>Hít đất:</b> chống gối, rồi tiến dần đến kiểu chuẩn. Mục tiêu <b>10 cái</b> liên tục.</li>
+      <li><b>Kéo dây ngồi và kéo một tay:</b> 4 × 15, dùng dây nặng hơn hoặc cầm ngắn hơn.</li>
+      <li><b>Bước chân trước sau, hạ người:</b> 3 × 10 mỗi bên. <b>Gập hông với dây:</b> 3 × 15.</li>
+      <li><b>Plank:</b> 3 × 40 giây. <b>Plank nghiêng chuẩn:</b> 2 × 20 giây.</li>
+      <li><b>Cardio:</b> chạy chậm 1 phút xen đi bộ 2 phút, làm 8 lượt. Nếu chưa sẵn sàng chạy, thay bằng đi bộ 45 phút và leo cầu thang.</li>
+      <li><b>Thứ Sáu (hoặc buổi chiều/tối thứ Bảy nếu tiện):</b> rủ bạn bè đánh cầu lông ở sân công cộng hoặc sân trường. Chia tiền sân thì khá rẻ.</li>
+    </ul>
+  </div>
+
+  <h3>Thả lỏng và giãn cơ cuối buổi (8 phút)</h3>
+  <div class="grid2">
+    <div class="card">
+      <div class="ex"><span class="name">Giãn ngực ở khung cửa</span><span class="sets">2 × 30 giây</span><span class="how">Cẳng tay đặt lên khung cửa, khuỷu ngang vai, bước một chân tới trước.</span></div>
+      <div class="ex"><span class="name">Giãn cơ trước hông</span><span class="sets">30 giây mỗi bên</span><span class="how">Quỳ một gối, siết mông, đẩy hông về trước. Rất quan trọng với người ngồi nhiều.</span></div>
+      <div class="ex"><span class="name">Giãn đùi sau</span><span class="sets">30 giây mỗi bên</span><span class="how">Gót chân trước chạm sàn, mũi chân hướng lên, gập người ở hông với lưng thẳng.</span></div>
+    </div>
+    <div class="card">
+      <div class="ex"><span class="name">Tư thế em bé</span><span class="sets">45 giây</span><span class="how">Quỳ, ngồi lên gót, gập người và vươn tay ra trước.</span></div>
+      <div class="ex"><span class="name">Mèo – bò</span><span class="sets">8 lần</span><span class="how">Cong lưng lên khi thở ra, võng lưng xuống khi hít vào. Chậm và êm.</span></div>
+      <div class="ex"><span class="name">Nằm vặn cột sống</span><span class="sets">30 giây mỗi bên</span><span class="how">Nằm ngửa, dang tay, thả hai gối sang một bên, hai vai vẫn áp sàn.</span></div>
+    </div>
+  </div>
+
+  <h3>Kiểm tra thể lực mỗi 4 tuần</h3>
+  <p>Làm vào sáng thứ Hai của các tuần 1, 5, 9 và 13, rồi ghi lại: số lần hít đất liên tục, thời gian giữ plank, và cảm giác khi leo 3 tầng lầu.</p>
+
+  <div class="note ok small">
+    <p><b>Mẹo để dậy được lúc 5 giờ:</b> đi ngủ <b>trước 21:30</b> để vẫn ngủ đủ 7 tiếng. Chuẩn bị sẵn quần áo và dây tập từ tối. Dậy là uống ngay 1 ly nước. Tuần đầu, chỉ cần dậy và tập 20 phút cũng đã tính là thành công.</p>
+  </div>
+</section>
+
+<section class="tab" id="posture">
+  <h2>Chống gù lưng khi ngồi code</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Chỉnh chỗ ngồi</h3>
+      <ul>
+        <li>Mép trên màn hình <b>ngang tầm mắt</b>. Nếu dùng laptop, kê cao lên và dùng thêm bàn phím rời.</li>
+        <li>Lưng tựa sát ghế. Kê thêm gối nhỏ ở thắt lưng nếu ghế không đỡ lưng.</li>
+        <li>Bàn chân đặt phẳng trên sàn, đầu gối ngang hoặc thấp hơn hông một chút.</li>
+        <li>Khuỷu tay gập khoảng 90°, vai thả lỏng, không nhún vai.</li>
+        <li>Màn hình cách mắt khoảng một cánh tay.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Quy tắc 50/5</h3>
+      <ul>
+        <li>Cứ <b>50 phút</b> code thì đứng dậy <b>5 phút</b>: đi lấy nước, đi vệ sinh, làm bài tập bên dưới.</li>
+        <li>Đặt hẹn giờ trên máy tính hoặc dùng phương pháp Pomodoro.</li>
+        <li>Đi cầu thang bộ 1–2 tầng thay cho thang máy.</li>
+        <li>Mục tiêu: <b>7.000 bước mỗi ngày</b> ở tuần 1–4, tăng lên <b>10.000 bước</b> từ tuần 5. Điện thoại có sẵn ứng dụng đếm bước.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Bài tập 5 phút tại văn phòng (2–3 lần mỗi ngày)</h3>
+  <div class="card">
+    <div class="ex"><span class="name">Thu cằm</span><span class="sets">10 lần × giữ 5 giây</span><span class="how">Kéo cằm thẳng ra sau như đang tạo "cằm đôi", đầu không cúi xuống.</span></div>
+    <div class="ex"><span class="name">Áp tường giơ tay chữ W lên chữ Y</span><span class="sets">10 lần</span><span class="how">Dựa lưng vào tường (hoặc ngồi thẳng trên ghế). Hai tay giơ chữ W rồi trượt lên thành chữ Y, giữ cánh tay sát tường.</span></div>
+    <div class="ex"><span class="name">Giãn ngực ở khung cửa</span><span class="sets">2 × 30 giây</span><span class="how">Đặt hai cẳng tay lên khung cửa, bước một chân tới trước cho đến khi thấy căng ở ngực.</span></div>
+    <div class="ex"><span class="name">Ưỡn lưng trên trên tựa ghế</span><span class="sets">10 lần</span><span class="how">Hai tay đỡ sau đầu, ngả lưng trên ra sau qua mép tựa ghế, rồi trở về.</span></div>
+    <div class="ex"><span class="name">Kéo giãn dây ngang ngực</span><span class="sets">15 lần</span><span class="how">Để sẵn một sợi dây kháng lực ở bàn làm việc.</span></div>
+  </div>
+</section>
+
+<section class="tab" id="daily">
+  <h2>Hôm nay: <span id="today-label"></span></h2>
+  <p class="muted small">Đánh dấu những việc bạn đã làm. Dữ liệu lưu trong trình duyệt trên máy này.</p>
+  <div class="card" id="daily-list"></div>
+  <div class="card">
+    <b id="daily-score"></b>
+    <div class="progress"><i id="daily-bar"></i></div>
+    <p class="small muted" style="margin:10px 0 0">7 ngày gần nhất</p>
+    <div class="week-bars" id="week-bars"></div>
+  </div>
+  <div class="note ok small"><p>Không cần hoàn hảo. Làm được <b>khoảng 70–80% số ngày</b> trong 12 tuần là đủ để thấy kết quả rõ rệt. Lỡ một ngày thì hôm sau làm tiếp, không cần bù.</p></div>
+</section>
+
+<footer>Tài liệu tham khảo cá nhân, không thay thế lời khuyên của bác sĩ hay chuyên gia vật lý trị liệu. Đau nhói thì dừng tập.</footer>
+</div>
+<script>
+(function(){
+  // ---------- storage helpers (fail-safe) ----------
+  const NS = 'lichtap:';
+  function load(k, d){ try{ const v = localStorage.getItem(NS+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem(NS+k, JSON.stringify(v)); }catch(e){} }
+
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const vn  = d => pad(d.getDate())+'/'+pad(d.getMonth()+1);
+  const days = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+
+  // ---------- tabs ----------
+  const tabs = document.querySelectorAll('#tabs button');
+  function show(id){
+    tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab===id));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id===id));
+    save('tab', id);
+  }
+  tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+  show(['workout','posture','daily'].includes(load('tab','')) ? load('tab','') : 'workout');
+
+  // ---------- start date & current phase ----------
+    let startStr = load('start','2026-11-02');
+  function startDate(){ const p = startStr.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function currentWeek(){
+    const diff = Math.floor((new Date().setHours(0,0,0,0) - startDate()) / 86400000);
+    return Math.floor(diff/7) + 1;
+  }
+  function markPhase(){
+    const w = currentWeek();
+    const ph = w<=4 ? 1 : w<=8 ? 2 : 3;
+    document.querySelectorAll('.phase').forEach(c => {
+      const on = Number(c.dataset.phase)===ph && w>=1 && w<=12;
+      c.classList.toggle('current', on);
+      let t = c.querySelector('.now'); if(t) t.remove();
+      if(on){ const s=document.createElement('span'); s.className='pill now'; s.textContent='Bạn đang ở đây · tuần '+w; c.insertBefore(s, c.querySelector('h3')); }
+    });
+  }
+  markPhase();
+
+  // ---------- daily checklist ----------
+  const ITEMS = [
+    'Tập buổi sáng (sức mạnh hoặc cardio theo lịch)',
+    'Đi đủ số bước (7.000 bước ở tuần 1–4, 10.000 bước từ tuần 5)',
+    'Bài chống gù tại văn phòng ít nhất 2 lần',
+    'Không húp nước dùng, không chan nước mỡ',
+    'Mỗi bữa chính tối đa 1 chén cơm, ăn rau trước',
+    'Uống đủ 2 lít nước',
+    'Không trà sữa, nước ngọt, bia',
+    'Bữa phụ lành mạnh lúc 15:30 (không ăn vặt chiều)',
+    'Ăn tối xong trước 19:00',
+    'Thở chậm 5 phút',
+    'Đi ngủ trước 21:30'
+  ];
+  const today = new Date();
+  const todayKey = 'd:'+iso(today);
+  document.getElementById('today-label').textContent = days[today.getDay()]+', '+vn(today)+'/'+today.getFullYear();
+  const listEl = document.getElementById('daily-list');
+  let state = load(todayKey, []);
+  ITEMS.forEach((txt, i) => {
+    const lab = document.createElement('label'); lab.className='check';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!state[i];
+    cb.addEventListener('change', () => { state[i] = cb.checked; save(todayKey, state); renderScore(); });
+    const sp = document.createElement('span'); sp.textContent = txt;
+    lab.append(cb, sp); listEl.append(lab);
+  });
+  function renderScore(){
+    const n = state.filter(Boolean).length;
+    document.getElementById('daily-score').textContent = 'Hoàn thành '+n+'/'+ITEMS.length+' việc';
+    document.getElementById('daily-bar').style.width = (n/ITEMS.length*100)+'%';
+    const wb = document.getElementById('week-bars'); wb.innerHTML='';
+    for(let k=6;k>=0;k--){
+      const d = new Date(today); d.setDate(d.getDate()-k);
+      const s = k===0 ? state : load('d:'+iso(d), []);
+      const c = s.filter(Boolean).length;
+      const col = document.createElement('div');
+      const bar = document.createElement('span'); bar.className='bar'; bar.style.height = Math.max(2, c/ITEMS.length*50)+'px';
+      const lbl = document.createElement('span'); lbl.textContent = days[d.getDay()].replace('Thứ ','T').replace('Chủ Nhật','CN');
+      col.append(bar, lbl); wb.append(col);
+    }
+  }
+  renderScore();
+
+})();
+</script>
+<dialog id="figdlg" aria-labelledby="fd-name">
+  <div class="fd">
+    <div class="fd-head">
+      <div><h3 id="fd-name"></h3><span class="pill" id="fd-sets"></span></div>
+      <button type="button" class="fd-x" id="fd-close" aria-label="Đóng">✕</button>
+    </div>
+    <div class="fd-stage"><svg id="fd-svg" role="img" aria-label="Hình động minh hoạ động tác"></svg></div>
+    <p class="fd-cue" id="fd-cue" aria-live="polite"></p>
+    <ol class="fd-steps" id="fd-steps"></ol>
+    <p class="small muted" id="fd-how"></p>
+    <div class="fd-ctl">
+      <button type="button" id="fd-play">⏸ Tạm dừng</button>
+      <span class="small muted">Nét đậm: phía gần · nét nhạt: phía xa · <b style="color:var(--warn)">cam</b>: dây kháng lực</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  // ---------- hình người que: động học (khớp + IK 2 đoạn) ----------
+  const L = {T:40, HD:17, R:8.5, UA:21, FA:20, TH:27, SH:27, FT:8};
+  const D2R = Math.PI/180;
+  const dir = (a,l) => [Math.cos(a*D2R)*l, Math.sin(a*D2R)*l];
+  const add = (p,q) => [p[0]+q[0], p[1]+q[1]];
+  const lerp = (a,b,k) => a+(b-a)*k;
+  const lp = (p,q,k) => [lerp(p[0],q[0],k), lerp(p[1],q[1],k)];
+  function ik(o, t, l1, l2, bend){
+    const dx=t[0]-o[0], dy=t[1]-o[1]; let d=Math.hypot(dx,dy)||0.001;
+    const ux=dx/d, uy=dy/d;
+    d = Math.min(Math.max(d, Math.abs(l1-l2)+0.01), l1+l2-0.01);
+    const a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+    return [[o[0]+ux*a-uy*h*bend, o[1]+uy*a+ux*h*bend], [o[0]+ux*d, o[1]+uy*d]];
+  }
+  function norm(p){
+    const q = Object.assign({c:0, sw:0, hw:0, as:1, b:[1,1,-1,-1], ft:[5,5]}, p);
+    if(q.hd==null) q.hd = q.t;
+    if(typeof q.ft === 'number') q.ft = [q.ft, q.ft];
+    q.h2 = q.h2 || q.h1; q.f2 = q.f2 || q.f1;
+    return q;
+  }
+  function mix(a,b,k){
+    const o={};
+    for(const key in a){ const va=a[key], vb=b[key]; o[key] = Array.isArray(va) ? va.map((v,i)=>lerp(v,vb[i],k)) : lerp(va,vb,k); }
+    return o;
+  }
+  function skel(q){
+    const H=q.H, S=add(H, dir(q.t, L.T)), head=add(S, dir(q.hd, L.HD));
+    const s1=[S[0]-q.sw,S[1]], s2=[S[0]+q.sw,S[1]], p1=[H[0]-q.hw,H[1]], p2=[H[0]+q.hw,H[1]];
+    const [e1,w1]=ik(s1,q.h1,L.UA*q.as,L.FA*q.as,q.b[0]);
+    const [e2,w2]=ik(s2,q.h2,L.UA*q.as,L.FA*q.as,q.b[1]);
+    const [k1,a1]=ik(p1,q.f1,L.TH,L.SH,q.b[2]);
+    const [k2,a2]=ik(p2,q.f2,L.TH,L.SH,q.b[3]);
+    return {H,S,head,s1,s2,p1,p2,e1,w1,e2,w2,k1,a1,k2,a2,
+      t1:add(a1,dir(q.ft[0],L.FT)), t2:add(a2,dir(q.ft[1],L.FT))};
+  }
+
+  // ---------- đồ vật ----------
+  const F=128;
+  function props(list){
+    return (list||[]).map(p => {
+      switch(p.k){
+        case 'floor': return `<line class="fx-floor" x1="4" y1="${F}" x2="216" y2="${F}"/>`;
+        case 'table': return `<rect class="fx-obj" x="${p.x}" y="${p.y-4}" width="${p.w}" height="5" rx="1.5"/>`+
+          `<line class="fx-leg" x1="${p.x+5}" y1="${p.y}" x2="${p.x+5}" y2="${F}"/><line class="fx-leg" x1="${p.x+p.w-5}" y1="${p.y}" x2="${p.x+p.w-5}" y2="${F}"/>`;
+        case 'chair': {
+          const bx = p.back==='l' ? p.x+3 : p.x+p.w-3;
+          return `<line class="fx-leg" x1="${p.x+4}" y1="${p.y}" x2="${p.x+4}" y2="${F}"/><line class="fx-leg" x1="${p.x+p.w-4}" y1="${p.y}" x2="${p.x+p.w-4}" y2="${F}"/>`+
+            (p.back ? `<line class="fx-leg" x1="${bx}" y1="${p.y}" x2="${bx}" y2="${p.y-36}"/>` : '')+
+            `<rect class="fx-obj" x="${p.x}" y="${p.y-3}" width="${p.w}" height="5" rx="1.5"/>`;
+        }
+        case 'door': return `<rect class="fx-door" x="${p.x}" y="0" width="7" height="${F}" rx="1"/>`;
+        case 'wall': return `<rect class="fx-wall" x="60" y="-6" width="100" height="${F+6}" rx="3"/>`;
+        case 'mat':  return `<rect class="fx-mat" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6"/>`;
+        case 'anchor': return `<circle class="fx-anchor" cx="${p.x}" cy="${p.y}" r="3"/>`;
+        default: return '';
+      }
+    }).join('');
+  }
+
+  // ---------- dữ liệu bài tập ----------
+  const FLOOR={k:'floor'};
+  const quad = {H:[80,98], t:-17.5, hd:-12, h1:[119,124], f1:[54,125], ft:180};
+  const A = {
+    incline_table: {props:[FLOOR,{k:'table',x:150,y:77,w:60}], seq:[
+      {p:{H:[104.3,90.6], t:-36, h1:[152,77], f1:[60.9,122], b:[-1,-1,-1,-1], ft:70}, cue:'Hạ ngực xuống sát mép bàn · hít vào', hold:300},
+      {p:{H:[95.6,81.3], t:-49.5, h1:[152,77], f1:[60.9,122], b:[-1,-1,-1,-1], ft:70}, cue:'Đẩy người lên, người thẳng như tấm ván · thở ra', hold:700}]},
+    incline_low: {props:[FLOOR,{k:'chair',x:140,y:95,w:40,back:'r'}], seq:[
+      {p:{H:[99.6,97.7], t:-27, h1:[150,95], f1:[51.9,122], b:[-1,-1,-1,-1], ft:70}, cue:'Hạ ngực xuống sát mép ghế · hít vào', hold:300},
+      {p:{H:[93.7,88.6], t:-38.6, h1:[150,95], f1:[51.9,122], b:[-1,-1,-1,-1], ft:70}, cue:'Đẩy lên, giữ người thẳng · thở ra', hold:700}]},
+    pushup_knee: {props:[FLOOR], seq:[
+      {p:{H:[98.1,118.5], t:-14, h1:[150,125], f1:[48.5,111.5], b:[-1,-1,-1,-1], ft:-150}, cue:'Chống gối, hạ ngực gần sàn · hít vào', hold:300},
+      {p:{H:[95.1,111.2], t:-30.8, h1:[150,125], f1:[48.5,111.5], b:[-1,-1,-1,-1], ft:-150}, cue:'Đẩy lên, người thẳng từ đầu tới gối · thở ra', hold:700}]},
+    pushup: {props:[FLOOR], seq:[
+      {p:{H:[101,112.7], t:-10, h1:[150,125], f1:[48.3,122], b:[-1,-1,-1,-1], ft:80}, cue:'Hạ ngực gần sàn, khuỷu tay chếch ra sau · hít vào', hold:300},
+      {p:{H:[98.1,102.4], t:-21.5, h1:[150,125], f1:[48.3,122], b:[-1,-1,-1,-1], ft:80}, cue:'Đẩy lên, siết bụng, không võng hông · thở ra', hold:700}]},
+    seated_row: {props:[FLOOR], bands:[['t1','w1']], seq:[
+      {p:{H:[70,120], t:-84, h1:[106,96], f1:[122,122], ft:-70}, cue:'Ngồi thẳng lưng, tay duỗi ra từ từ', hold:400},
+      {p:{H:[70,120], t:-92, h1:[84,104], f1:[122,122], ft:-70}, cue:'Kéo dây về bụng, ép hai bả vai vào nhau · giữ 1 giây', hold:900}]},
+    face_pull: {props:[FLOOR,{k:'door',x:184},{k:'anchor',x:184,y:30}], bands:[[[184,30],'w1']], seq:[
+      {p:{H:[92,73], t:-90, h1:[128,34], f1:[97,125], f2:[86,125], b:[-1,-1,-1,-1]}, cue:'Tay duỗi thẳng về phía cửa, dây căng nhẹ', hold:400},
+      {p:{H:[92,73], t:-92, h1:[101,18], f1:[97,125], f2:[86,125], b:[-1,-1,-1,-1]}, cue:'Kéo dây về phía trán, mở khuỷu tay sang hai bên · ép bả vai', hold:900}]},
+    chair_squat: {props:[FLOOR,{k:'chair',x:36,y:100,w:34,back:'l'}], seq:[
+      {p:{H:[64,96], t:-58, hd:-72, h1:[122,64], f1:[94,125]}, cue:'Đẩy mông ra sau, hạ chạm nhẹ mặt ghế · hít vào', hold:300},
+      {p:{H:[88,73], t:-90, h1:[124,42], f1:[94,125]}, cue:'Đạp cả bàn chân, đứng thẳng lên · thở ra', hold:600}]},
+    band_squat: {props:[FLOOR], bands:[['t1','w1']], seq:[
+      {p:{H:[72,100], t:-55, hd:-72, h1:[104,70], f1:[98,125]}, cue:'Đẩy mông ra sau, ngực mở, gót bám sàn · hít vào', hold:300},
+      {p:{H:[94,73], t:-90, h1:[104,36], f1:[98,125]}, cue:'Đứng thẳng lên, tay giữ dây ngang vai · thở ra', hold:600}]},
+    split_squat: {props:[FLOOR], seq:[
+      {p:{H:[89,100], t:-90, h1:[95,100], f1:[112,125], f2:[66,122], ft:[5,55]}, cue:'Hạ thẳng người xuống, gối sau gần chạm sàn · hít vào', hold:300},
+      {p:{H:[89,78], t:-90, h1:[95,78], f1:[112,125], f2:[66,122], ft:[5,55]}, cue:'Đẩy bằng chân trước để đứng lên · thở ra', hold:600}]},
+    bridge: {props:[FLOOR], seq:[
+      {p:{H:[95,119], t:180, h1:[88,125], f1:[130,124], b:[-1,-1,-1,-1], ft:10}, cue:'Nằm ngửa, co gối, bàn chân áp sàn', hold:400},
+      {p:{H:[98,98], t:150.3, hd:180, h1:[88,125], f1:[130,124], b:[-1,-1,-1,-1], ft:10}, cue:'Đẩy hông lên, siết mông · giữ 2 giây', hold:1100}]},
+    bridge_band: {props:[FLOOR], loops:true, seq:[
+      {p:{H:[95,119], t:180, h1:[88,125], f1:[130,124], b:[-1,-1,-1,-1], ft:10}, cue:'Dây vòng quanh đùi, ngay trên gối', hold:400},
+      {p:{H:[98,98], t:150.3, hd:180, h1:[88,125], f1:[130,124], b:[-1,-1,-1,-1], ft:10}, cue:'Đẩy hông lên, đồng thời đẩy gối mở ra · giữ 2 giây', hold:1100}]},
+    dead_bug: {props:[FLOOR], seq:[
+      {p:{H:[100,119], t:180, h1:[60,80], f1:[126,93], f2:[126,93], b:[1,1,-1,-1], ft:[-80,-80]}, cue:'Tay hướng lên trần, gối co 90°', hold:500},
+      {p:{H:[100,119], t:180, h1:[22,110], h2:[60,80], f1:[126,93], f2:[149,110], b:[1,1,-1,-1], ft:[-80,-10]}, cue:'Duỗi tay và chân đối bên ra xa · lưng dưới áp sát sàn', hold:900}]},
+    pull_apart: {view:'front', props:[FLOOR], bands:[['w1','w2']], seq:[
+      {p:{H:[110,73], t:-90, sw:11, hw:6, as:.3, h1:[104,43], h2:[116,43], f1:[103,126], f2:[117,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Cầm dây trước ngực, tay duỗi thẳng (nhìn từ phía trước)', hold:400},
+      {p:{H:[110,73], t:-90, sw:11, hw:6, as:1, h1:[60,35], h2:[160,35], f1:[103,126], f2:[117,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Kéo giãn dây sang hai bên đến khi chạm ngực · ép bả vai', hold:800}]},
+    one_arm_row: {props:[FLOOR], bands:[['t1','w1']], seq:[
+      {p:{H:[82,76], t:-45, hd:-30, h1:[112,86], h2:[98,84], f1:[96,125]}, cue:'Dẫm lên dây, gập người ~45°, lưng thẳng, tay buông', hold:400},
+      {p:{H:[82,76], t:-45, hd:-30, h1:[100,72], h2:[98,84], f1:[96,125]}, cue:'Kéo khuỷu tay ra sau sát hông · ép bả vai', hold:800}]},
+    ytw: (() => {
+      const base = {H:[110,80], t:-90, sw:11, hw:6, f1:[105,133], f2:[115,133], ft:[90,90]};
+      const rest = Object.assign({}, base, {h1:[96,80], h2:[124,80], b:[1,-1,-1,1]});
+      return {view:'top', props:[{k:'mat',x:62,y:-2,w:96,h:136}], move:1100, seq:[
+        {p:rest, cue:'Nằm sấp, trán sát sàn (nhìn từ trên xuống)', hold:300},
+        {p:Object.assign({}, base, {h1:[80,4], h2:[140,4], b:[-1,1,-1,1]}), cue:'Chữ Y: nâng hai tay khỏi sàn, ngón cái hướng lên · giữ 2 giây', hold:1000},
+        {p:rest, cue:'Hạ tay xuống', hold:200},
+        {p:Object.assign({}, base, {h1:[58.5,42], h2:[161.5,42], b:[1,-1,-1,1]}), cue:'Chữ T: dang tay ngang, nâng lên · giữ 2 giây', hold:1000},
+        {p:rest, cue:'Hạ tay xuống', hold:200},
+        {p:Object.assign({}, base, {h1:[84,24], h2:[136,24], b:[-1,1,-1,1]}), cue:'Chữ W (từ giai đoạn 2): kéo khuỷu về sát sườn, siết bả vai', hold:1000}]};
+    })(),
+    bird_dog: {props:[FLOOR], seq:[
+      {p:Object.assign({}, quad), cue:'Quỳ bốn chân: tay dưới vai, gối dưới hông, lưng phẳng', hold:400},
+      {p:Object.assign({}, quad, {hd:-15, h1:[156,82], f2:[28,92]}), cue:'Duỗi tay và chân đối bên · giữ 3 giây, lưng không võng', hold:1100}]},
+    cat_cow: {props:[FLOOR], move:1600, seq:[
+      {p:Object.assign({}, quad, {c:-14, hd:70}), cue:'Mèo: hóp bụng, cong lưng lên, cúi đầu · thở ra', hold:500},
+      {p:Object.assign({}, quad, {c:10, hd:-55}), cue:'Bò: võng lưng xuống, ngẩng đầu · hít vào', hold:500}]},
+    plank_knee: {props:[FLOOR], move:1500, seq:[
+      {p:{H:[82.1,116.5], t:-18.3, hd:-18, h1:[140,124], f1:[30,122], ft:180}, cue:'Chống khuỷu tay và gối, người thẳng từ đầu đến gối', hold:300},
+      {p:{H:[82.1,116], t:-18.6, hd:-18, h1:[140,124], f1:[30,122], ft:180}, cue:'Siết bụng, thở đều · giữ', hold:300}]},
+    plank: {props:[FLOOR], move:1500, seq:[
+      {p:{H:[85.7,111.3], t:-10.5, hd:-10, h1:[145,124], f1:[33.1,121], ft:95}, cue:'Chống khuỷu tay và mũi chân, người thẳng một đường', hold:300},
+      {p:{H:[85.7,110.8], t:-10.8, hd:-10, h1:[145,124], f1:[33.1,121], ft:95}, cue:'Siết bụng và mông, không võng hông · thở đều', hold:300}]},
+    hinge: {props:[FLOOR], bands:[['t1','w1']], seq:[
+      {p:{H:[76,82], t:-22, hd:-30, h1:[114,105], f1:[100,125]}, cue:'Lưng thẳng, đẩy mông ra sau, gối hơi chùng', hold:300},
+      {p:{H:[96,74], t:-90, h1:[98,73], f1:[100,125]}, cue:'Siết mông, đứng thẳng lên · thở ra', hold:600}]},
+    doorway: {props:[FLOOR,{k:'door',x:96}], seq:[
+      {p:{H:[124,74], t:-90, h1:[103,14], f1:[124,125], b:[-1,-1,-1,-1]}, cue:'Đặt cẳng tay lên khung cửa, khuỷu ngang vai', hold:400},
+      {p:{H:[128,73], t:-84, h1:[103,14], f1:[140,125], f2:[124,125], b:[-1,-1,-1,-1]}, cue:'Bước một chân tới trước đến khi căng ngực · giữ 30 giây', hold:1400}]},
+    hip_flexor: {props:[FLOOR], seq:[
+      {p:{H:[84,99], t:-90, h1:[100,96], f1:[128,125], f2:[50,124], ft:[5,180]}, cue:'Quỳ một gối, chân kia đặt phía trước', hold:400},
+      {p:{H:[96,105], t:-94, h1:[110,102], f1:[128,125], f2:[50,124], ft:[5,180]}, cue:'Siết mông, đẩy hông về trước đến khi căng trước hông · giữ 30 giây', hold:1400}]},
+    hamstring: {props:[FLOOR], seq:[
+      {p:{H:[90,80], t:-90, h1:[100,78], f1:[118,124], f2:[88,125], ft:[-60,5]}, cue:'Đặt gót chân trước, mũi chân hướng lên', hold:400},
+      {p:{H:[80,88], t:-35, hd:-40, h1:[116,103], f1:[118,124], f2:[88,125], ft:[-60,5]}, cue:'Lưng thẳng, gập ở hông, đẩy mông ra sau · giữ 30 giây', hold:1400}]},
+    child: {props:[FLOOR], move:1600, seq:[
+      {p:{H:[86,110], t:-90, h1:[98,108], f1:[84,124], ft:180, b:[-1,-1,-1,-1]}, cue:'Quỳ, ngồi lên gót chân', hold:400},
+      {p:{H:[88,112], t:5, hd:15, h1:[164,124], f1:[84,124], ft:180, b:[-1,-1,-1,-1]}, cue:'Gập người, vươn tay ra trước, trán chạm sàn · thở chậm', hold:1600}]},
+    twist: {view:'top', props:[{k:'mat',x:40,y:-2,w:140,h:136}], move:1600, seq:[
+      {p:{H:[110,84], t:-90, sw:11, hw:6, h1:[58.5,46], h2:[161.5,46], f1:[105,134], f2:[115,134], b:[1,-1,-1,1], ft:[90,90]}, cue:'Nằm ngửa, dang tay chữ T (nhìn từ trên xuống)', hold:400},
+      {p:{H:[110,84], t:-90, sw:11, hw:6, h1:[58.5,46], h2:[161.5,46], f1:[128,124], f2:[134,118], b:[1,-1,-1,-1], ft:[90,90]}, cue:'Co gối, thả hai gối sang một bên, hai vai áp sàn · giữ 30 giây, đổi bên', hold:1400}]},
+    chin_tuck: {props:[FLOOR,{k:'chair',x:56,y:96,w:34,back:'l'}], seq:[
+      {p:{H:[78,90], t:-90, hd:-58, h1:[96,86], f1:[108,124]}, cue:'Sai: đầu chúi về trước khi nhìn màn hình', hold:500},
+      {p:{H:[78,90], t:-90, hd:-96, h1:[96,86], f1:[108,124]}, cue:'Kéo cằm thẳng ra sau, tạo "cằm đôi" · giữ 5 giây', hold:1300}]},
+    wall_angel: {view:'front', props:[{k:'wall'},FLOOR], seq:[
+      {p:{H:[110,73], t:-90, sw:11, hw:6, h1:[84,20], h2:[136,20], f1:[103,126], f2:[117,126], b:[-1,1,1,-1], ft:[180,0]}, cue:'Lưng, đầu, tay áp tường · tay chữ W', hold:400},
+      {p:{H:[110,73], t:-90, sw:11, hw:6, h1:[83,-2], h2:[137,-2], f1:[103,126], f2:[117,126], b:[-1,1,1,-1], ft:[180,0]}, cue:'Trượt tay lên thành chữ Y, cánh tay vẫn sát tường', hold:600}]},
+    thoracic: {props:[FLOOR,{k:'chair',x:56,y:96,w:34,back:'l'}], seq:[
+      {p:{H:[74,92], t:-85, hd:-85, h1:[73,36], f1:[106,124]}, cue:'Ngồi thẳng, hai tay đỡ sau đầu', hold:400},
+      {p:{H:[74,92], t:-112, hd:-120, h1:[44,42], f1:[106,124]}, cue:'Ngả lưng trên ra sau qua mép tựa ghế, rồi trở về', hold:900}]}
+  };
+  // thêm 2026-12-03: nâng gối, bước ngang, xoay vai ra ngoài
+  A.knee_raise = {props:[FLOOR], move:450, seq:[
+    {p:{H:[92,73], t:-90, h1:[78,66], h2:[112,56], f1:[96,125], f2:[112,100], b:[1,1,-1,-1], ft:[5,60]}, cue:'Nâng gối lên ngang hông, vung tay đối bên', hold:120},
+    {p:{H:[92,73], t:-90, h1:[112,56], h2:[78,66], f1:[112,100], f2:[90,125], b:[1,1,-1,-1], ft:[60,5]}, cue:'Đổi chân, đáp chân nhẹ, không dậm · thở đều', hold:120}]};
+  A.step_touch = {view:'front', props:[FLOOR], move:600, seq:[
+    {p:{H:[98,73], t:-90, sw:11, hw:6, h1:[90,74], h2:[108,74], f1:[90,126], f2:[106,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Chụm chân bên trái, tay thả lỏng', hold:150},
+    {p:{H:[110,75], t:-90, sw:11, hw:6, h1:[72,42], h2:[148,42], f1:[92,126], f2:[128,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Bước sang phải, dang tay', hold:150},
+    {p:{H:[122,73], t:-90, sw:11, hw:6, h1:[114,74], h2:[132,74], f1:[114,126], f2:[130,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Chân trái chạm theo, rồi bước ngược lại', hold:150},
+    {p:{H:[110,75], t:-90, sw:11, hw:6, h1:[72,42], h2:[148,42], f1:[92,126], f2:[128,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Bước sang trái, giữ nhịp đều', hold:150}]};
+  A.ext_rot = {view:'front', props:[FLOOR], bands:[['w1','w2']], seq:[
+    {p:{H:[110,73], t:-90, sw:11, hw:6, as:.75, h1:[104,56], h2:[116,56], f1:[103,126], f2:[117,126], b:[1,-1,1,-1], ft:[180,0]}, cue:'Khuỷu tay gập 90°, kẹp sát sườn, hai tay cầm dây trước bụng', hold:400},
+    {p:{H:[110,73], t:-90, sw:11, hw:6, h1:[72,56], h2:[148,56], f1:[103,126], f2:[117,126], b:[-1,1,1,-1], ft:[180,0]}, cue:'Xoay cẳng tay ra ngoài, khuỷu vẫn sát sườn · ép bả vai, giữ 1 giây', hold:900}]};
+  // các bài dùng chung hình
+  A.squat_chair = A.chair_squat;
+
+  const NAME = {
+    'Hít đất nghiêng':'incline_table', 'Hít đất nghiêng thấp hơn':'incline_low',
+    'Hít đất chống gối':'pushup_knee', 'Hít đất chuẩn':'pushup',
+    'Kéo dây ngồi':'seated_row', 'Kéo dây về mặt':'face_pull',
+    'Ngồi xuống, đứng lên ghế':'chair_squat', 'Squat có ghế phía sau':'chair_squat', 'Squat có dây':'band_squat',
+    'Nâng hông (cầu mông)':'bridge', 'Nâng hông có dây':'bridge_band',
+    'Nằm ngửa duỗi tay chân đối bên':'dead_bug', 'Kéo giãn dây ngang ngực':'pull_apart', 'Kéo dây một tay':'one_arm_row',
+    'Nằm sấp nâng tay chữ Y và chữ T':'ytw', 'Nằm sấp nâng tay chữ Y, T, W':'ytw',
+    'Quỳ bốn chân duỗi tay chân đối bên':'bird_dog', 'Plank chống gối':'plank_knee', 'Plank chuẩn':'plank',
+    'Bước chân trước sau, hạ người':'split_squat', 'Gập hông với dây':'hinge',
+    'Giãn ngực ở khung cửa':'doorway', 'Giãn cơ trước hông':'hip_flexor', 'Giãn đùi sau':'hamstring',
+    'Tư thế em bé':'child', 'Mèo – bò':'cat_cow', 'Nằm vặn cột sống':'twist',
+    'Thu cằm':'chin_tuck', 'Áp tường giơ tay chữ W lên chữ Y':'wall_angel', 'Ưỡn lưng trên trên tựa ghế':'thoracic',
+    'Nâng gối tại chỗ / đi nhanh':'knee_raise', 'Bước ngang chạm chân':'step_touch', 'Xoay vai ra ngoài với dây':'ext_rot'
+  };
+
+  // ---------- vẽ ----------
+  const SVGNS='http://www.w3.org/2000/svg';
+  function mk(tag, cls, parent){ const e=document.createElementNS(SVGNS,tag); if(cls) e.setAttribute('class',cls); parent.appendChild(e); return e; }
+  const P = pts => pts.map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+
+  function build(svg, def){
+    svg.setAttribute('viewBox','0 -6 220 140');
+    svg.innerHTML = '';
+    const side = !def.view;
+    mk('g','fx',svg).innerHTML = props(def.props);
+    const far = side ? 'fg-far' : 'fg-near';
+    const parts = {
+      a2: mk('polyline','fg-limb '+far,svg), l2: mk('polyline','fg-limb '+far,svg),
+      torso: mk('path','fg-torso',svg), sb: mk('line','fg-bar',svg), hb: mk('line','fg-bar',svg),
+      l1: mk('polyline','fg-limb fg-near',svg),
+      head: mk('circle','fg-head',svg), eye: mk('circle','fg-eye',svg),
+      loops: def.loops ? [mk('ellipse','fg-loop',svg)] : [],
+      bands: (def.bands||[]).map(() => mk('line','fg-band',svg)),
+      a1: mk('polyline','fg-limb fg-near',svg)
+    };
+    parts.head.setAttribute('r', L.R); parts.eye.setAttribute('r', 1.7);
+    if(!side) parts.eye.style.display='none';
+    return parts;
+  }
+  function draw(parts, def, q){
+    const s = skel(q);
+    parts.a1.setAttribute('points', P([s.s1,s.e1,s.w1]));
+    parts.a2.setAttribute('points', P([s.s2,s.e2,s.w2]));
+    parts.l1.setAttribute('points', P([s.p1,s.k1,s.a1,s.t1]));
+    parts.l2.setAttribute('points', P([s.p2,s.k2,s.a2,s.t2]));
+    const m = lp(s.H,s.S,.5), pr = [-Math.sin(q.t*D2R), Math.cos(q.t*D2R)];
+    const c = [m[0]+pr[0]*q.c, m[1]+pr[1]*q.c];
+    parts.torso.setAttribute('d', `M${P([s.H])}Q${P([c])} ${P([s.S])}`);
+    const bars = q.sw>0;
+    [['sb',s.s1,s.s2],['hb',s.p1,s.p2]].forEach(([k,a,b]) => {
+      const e=parts[k]; e.style.display = bars ? '' : 'none';
+      if(bars){ e.setAttribute('x1',a[0]); e.setAttribute('y1',a[1]); e.setAttribute('x2',b[0]); e.setAttribute('y2',b[1]); }
+    });
+    parts.head.setAttribute('cx', s.head[0]); parts.head.setAttribute('cy', s.head[1]);
+    const ey = add(s.head, dir(q.hd+90, 4));
+    parts.eye.setAttribute('cx', ey[0]); parts.eye.setAttribute('cy', ey[1]);
+    (def.bands||[]).forEach((b,i) => {
+      const a = typeof b[0]==='string' ? s[b[0]] : b[0], z = typeof b[1]==='string' ? s[b[1]] : b[1];
+      const e = parts.bands[i];
+      e.setAttribute('x1',a[0]); e.setAttribute('y1',a[1]); e.setAttribute('x2',z[0]); e.setAttribute('y2',z[1]);
+    });
+    parts.loops.forEach(e => {
+      const p = lp(s.p1, s.k1, .82), ang = Math.atan2(s.k1[1]-s.p1[1], s.k1[0]-s.p1[0])/D2R;
+      e.setAttribute('cx',p[0]); e.setAttribute('cy',p[1]); e.setAttribute('rx',2.2); e.setAttribute('ry',5);
+      e.setAttribute('transform',`rotate(${ang.toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
+    });
+  }
+
+  // ---------- dòng thời gian ----------
+  const ease = k => .5-.5*Math.cos(Math.PI*k);
+  function timeline(def){
+    if(def._tl) return def._tl;
+    const mv = def.move || 1300;
+    const seq = def.seq.map(f => ({p:norm(f.p), cue:f.cue, hold:f.hold==null?600:f.hold}));
+    const total = seq.reduce((s,f) => s+mv+f.hold, 0);
+    return def._tl = {seq, mv, total};
+  }
+  function at(tl, ms){
+    let t = ms % tl.total; const n = tl.seq.length;
+    for(let i=0;i<n;i++){
+      const f = tl.seq[i], prev = tl.seq[(i-1+n)%n];
+      if(t < tl.mv) return {q:mix(prev.p, f.p, ease(t/tl.mv)), i};
+      t -= tl.mv;
+      if(t < f.hold) return {q:f.p, i};
+      t -= f.hold;
+    }
+    return {q:tl.seq[0].p, i:0};
+  }
+
+  // ---------- trình phát ----------
+  const players = new Set();
+  let raf = 0;
+  function loop(now){
+    raf = 0;
+    players.forEach(p => {
+      if(!p.playing || !p.visible) return;
+      const r = at(p.tl, now - p.t0);
+      draw(p.parts, p.def, r.q);
+      if(r.i !== p.cue){ p.cue = r.i; p.onCue && p.onCue(r.i); }
+    });
+    kick();
+  }
+  function kick(){ if(!raf && [...players].some(p => p.playing && p.visible)) raf = requestAnimationFrame(loop); }
+  function player(svg, key, opts){
+    const def = A[key]; if(!def) return null;
+    const p = {svg, def, tl:timeline(def), parts:build(svg, def), playing:!!opts.autoplay, visible:true, t0:performance.now(), cue:-1, onCue:opts.onCue};
+    const still = p.tl.seq[opts.still==null ? 0 : opts.still];
+    draw(p.parts, def, still.p);
+    p.play = () => { if(!p.playing){ p.playing = true; p.t0 = performance.now() - (p.paused||0); kick(); } };
+    p.pause = () => { if(p.playing){ p.playing = false; p.paused = (performance.now() - p.t0) % p.tl.total; } };
+    p.destroy = () => players.delete(p);
+    players.add(p); kick();
+    return p;
+  }
+  window.FIG = {A, NAME, player, timeline, norm, draw, build, skel};
+})();
+
+(function(){
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let reduce = false; try{ reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    const p = e.target._fig; if(!p) return;
+    p.visible = e.isIntersecting;
+    if(p.visible && !reduce) p.play(); else p.pause();
+  }), {rootMargin:'80px'}) : null;
+
+  document.querySelectorAll('.ex').forEach(row => {
+    const nameEl = row.querySelector('.name'); if(!nameEl) return;
+    const name = nameEl.textContent.trim(), key = FIG.NAME[name];
+    if(!key) return;
+    row.classList.add('has-fig');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'fig'; btn.title = 'Bấm để xem to'; btn.setAttribute('aria-label', 'Xem cách tập: '+name);
+    const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('aria-hidden','true');
+    const z = document.createElement('span'); z.className = 'fig-zoom'; z.textContent = '⤢';
+    btn.append(svg, z); row.prepend(btn);
+    const p = FIG.player(svg, key, {autoplay:false});
+    btn._fig = p;
+    if(io){ p.visible = false; io.observe(btn); } else if(!reduce) p.play();
+    btn.addEventListener('click', () => openDlg(key, row, name));
+  });
+
+  // ---------- hộp xem chi tiết ----------
+  const dlg = document.getElementById('figdlg');
+  const $ = id => document.getElementById(id);
+  let cur = null;
+  function setBtn(){ $('fd-play').textContent = cur && cur.playing ? '⏸ Tạm dừng' : '▶ Phát'; }
+  function openDlg(key, row, name){
+    if(cur) cur.destroy();
+    $('fd-name').textContent = name;
+    $('fd-sets').textContent = (row.querySelector('.sets')||{}).textContent || '';
+    $('fd-how').innerHTML = (row.querySelector('.how')||{}).innerHTML || '';
+    const tl = FIG.timeline(FIG.A[key]);
+    const cues = [], map = [];
+    tl.seq.forEach(f => { let i = cues.indexOf(f.cue); if(i<0){ i = cues.length; cues.push(f.cue); } map.push(i); });
+    const ol = $('fd-steps'); ol.innerHTML = '';
+    cues.forEach(c => { const li = document.createElement('li'); li.textContent = c; ol.append(li); });
+    const svg = $('fd-svg');
+    const onCue = i => {
+      $('fd-cue').textContent = tl.seq[i].cue;
+      [...ol.children].forEach((li,j) => li.classList.toggle('on', j===map[i]));
+    };
+    cur = FIG.player(svg, key, {autoplay:!reduce, onCue});
+    onCue(0); setBtn();
+    if(typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open','');
+  }
+  $('fd-play').addEventListener('click', () => { if(!cur) return; cur.playing ? cur.pause() : cur.play(); setBtn(); });
+  $('fd-close').addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+  dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { if(cur){ cur.destroy(); cur = null; } });
+})();
+</script>
+</body>
+</html>
